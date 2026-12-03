@@ -9564,17 +9564,26 @@ async function fetchCotacoesBatch(tickers){
 // que não fica preso sem trazer nada.
 const CW_FETCH_CONCORRENCIA = 1;
 const CW_FETCH_INTERVALO_RAJADA_MS = 350;
-async function fetchCotacoesBatchComVar(tickers){
+async function fetchCotacoesBatchComVar(tickers, onProgress){
   const map={}, falhas={};
   const unicos=[...new Set(tickers)]; // Flavia+Luiz repetem ticker (ex. BBSE3) — não busca 2x
+  // Orçamento total de tempo + disjuntores (fix 03/12/2026: "Atualizar Cotação" ficava preso
+  // em 'Buscando cotações...'). Antes cada ticker podia gastar até ~17s (brapi 12s + proxies
+  // do Yahoo 5s) e a fila era sequencial: com a fonte fora do ar, 17 tickers = vários minutos.
+  // Agora: a busca inteira para em ORCAMENTO_MS; depois de 3 falhas seguidas do brapi (que não
+  // sejam 429) ele é pulado; depois de 2 falhas seguidas do Yahoo ele também. O que não
+  // chegou mantém o preço anterior e aparece como falha no status.
+  const INICIO=Date.now(), ORCAMENTO_MS=30000;
+  const restante=()=>ORCAMENTO_MS-(Date.now()-INICIO);
+  let brapiSeguidas=0, yahooSeguidas=0;
   async function tentarBrapi(t, tentativa){
     const clean=t.replace('.SA','');
     try{
-      const res=await fetch(`https://brapi.dev/api/quote/${clean}?token=${BRAPI_TOKEN}`,{signal:AbortSignal.timeout(12000)});
+      const res=await fetch(`https://brapi.dev/api/quote/${clean}?token=${BRAPI_TOKEN}`,{signal:AbortSignal.timeout(Math.max(1500,Math.min(8000,restante())))});
       if(!res.ok){
         // 429 = estourou o limite de requisições do plano free — espera (crescente) e tenta
         // de novo, até 2 vezes, antes de desistir desse ticker.
-        if(res.status===429&&tentativa<2){
+        if(res.status===429&&tentativa<2&&restante()>6000){
           await new Promise(r=>setTimeout(r,1500*(tentativa+1)));
           return tentarBrapi(t,tentativa+1);
         }
@@ -9603,14 +9612,26 @@ async function fetchCotacoesBatchComVar(tickers){
   // brapi.dev primeiro (com o retry/429 acima) -- testado ao vivo, responde rápido e certo.
   // Só recorre ao Yahoo (via proxy) se o brapi não resolveu esse ticker.
   async function tentar(t){
-    await tentarBrapi(t,0);
-    if(map[t])return;
-    const y=await fetchCotacaoYahooComVar(t);
-    if(y&&y.preco>0){map[t]=y;delete falhas[t];}
+    if(brapiSeguidas<3){
+      await tentarBrapi(t,0);
+      if(map[t]){brapiSeguidas=0;return;}
+      if(falhas[t]!==429)brapiSeguidas++; // 429 = limite do plano, não "fora do ar"
+    }
+    if(yahooSeguidas<2&&restante()>1500){
+      const y=await fetchCotacaoYahooComVar(t);
+      if(y&&y.preco>0){map[t]=y;delete falhas[t];yahooSeguidas=0;return;}
+      yahooSeguidas++;
+    }
+    if(!(t in falhas))falhas[t]='indisponivel';
   }
   for(let i=0;i<unicos.length;i+=CW_FETCH_CONCORRENCIA){
+    if(restante()<=0){ // estourou o orçamento: o resto fica como timeout e mantém o preço anterior
+      unicos.slice(i).forEach(t=>{if(!map[t]&&!(t in falhas))falhas[t]='timeout';});
+      break;
+    }
     const rajada=unicos.slice(i,i+CW_FETCH_CONCORRENCIA);
     await Promise.all(rajada.map(t=>tentar(t)));
+    try{ if(onProgress)onProgress(Math.min(i+rajada.length,unicos.length),unicos.length); }catch{}
     if(i+CW_FETCH_CONCORRENCIA<unicos.length) await new Promise(r=>setTimeout(r,CW_FETCH_INTERVALO_RAJADA_MS));
   }
   return {map, falhas};
@@ -13373,9 +13394,13 @@ function renderConsRiscos(d) {
 // status de cada carteira (antes só mexia no status da Consolidada e deixava "Ainda não
 // atualizado nesta sessão" na aba da Flavia/Luiz mesmo depois de já ter buscado de verdade).
 const CW_STATUS_ID_POR_BODY = { luizPosBody: 'luizUpdateStatus', flaviaPosBody: 'flaviaUpdateStatus' };
+let _famAtualizando = false;
 async function atualizarCotacaoFamilia() {
+  if (_famAtualizando) return; // clique repetido não empilha outra busca
+  _famAtualizando = true;
   const st = document.getElementById('consUpdateStatus');
   if (st) st.textContent = 'Buscando cotações das duas carteiras...';
+  try {
 
   // Busca cada ticker uma única vez pras duas carteiras — Flavia e Luiz repetem vários
   // (BBSE3, IRBR3, CXSE3, ITUB3, BBAS3, ALOS3, LFTB11), então isso já corta perto de metade
@@ -13387,7 +13412,14 @@ async function atualizarCotacaoFamilia() {
     });
   });
   let prefetched = null;
-  try { prefetched = await fetchCotacoesBatchComVar(todosTickers); } catch { /* cada carteira cai no fallback dela */ }
+  const aoProgredir = (n, total) => { if (st) st.textContent = `Buscando cotações das duas carteiras... (${n}/${total})`; };
+  // Rede de segurança: mesmo que algo dentro da busca trave, solta aos 45s e segue com o que há.
+  try {
+    prefetched = await Promise.race([
+      fetchCotacoesBatchComVar(todosTickers, aoProgredir),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('tempo-esgotado')), 45000)),
+    ]);
+  } catch { prefetched = { map: {}, falhas: Object.fromEntries([...new Set(todosTickers)].map(t => [t, 'timeout'])) }; }
 
   for (const c of CONS_CARTEIRAS) {
     const cfg = (typeof RP_PATRIMONIO_CFG !== 'undefined') ? RP_PATRIMONIO_CFG[c.prefix] : null;
@@ -13396,7 +13428,16 @@ async function atualizarCotacaoFamilia() {
     if (cfg && typeof atualizarResumoPatrimonio === 'function') atualizarResumoPatrimonio(c.prefix);
   }
   renderConsolidado();
-  if (st) st.textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+  const nOk = prefetched ? Object.keys(prefetched.map).length : 0;
+  const nFalha = prefetched ? Object.keys(prefetched.falhas).length : 0;
+  if (st) st.textContent = nFalha
+    ? `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} — ${nOk} cotações novas, ${nFalha} sem resposta (mantive o último preço)`
+    : `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+  } catch (e) {
+    if (st) st.textContent = 'Não consegui atualizar agora — mantive os últimos preços. Toque em Atualizar para tentar de novo.';
+  } finally {
+    _famAtualizando = false;
+  }
 }
 
 // ── INICIALIZAÇÃO ─────────────────────────────────────────────────────────────────────────
