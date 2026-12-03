@@ -1367,7 +1367,7 @@ tbody tr:nth-child(n){animation-delay:calc(var(--i,0)*0.02s);}
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
       <div>
         <h1 style="font-size:20px;font-weight:800;color:var(--text);">📊 Base de Dados</h1>
-        <p style="font-size:12px;color:var(--text3);margin-top:3px;">Indicadores fundamentalistas · fonte única: <b>base B3/CVM</b> · cotação ao vivo via brapi.dev</p>
+        <p style="font-size:12px;color:var(--text3);margin-top:3px;">Indicadores fundamentalistas · fonte única: <b>base B3/CVM</b> · cotação ao vivo via Yahoo Finance</p>
       </div>
       <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
         <span class="col-tip" data-tip="Recarrega o snapshot da base e atualiza a cotação ao vivo. NÃO busca fundamentos de outra fonte: a base é autenticada com a sua chave de API e um arquivo HTML não pode chamá-lo sem expor a credencial. Para trazer um trimestre novo, peça ao Claude — ele re-roda a coleta e regrava o arquivo." style="margin-right:6px;">ⓘ</span><button class="btn-update" id="btnUpdateFund" onclick="atualizarFundamentos()">
@@ -1408,7 +1408,7 @@ tbody tr:nth-child(n){animation-delay:calc(var(--i,0)*0.02s);}
           <th class="left" style="min-width:140px;">Empresa<span class="col-tip" data-tip="Fonte: Manual&#10;Nome completo da empresa">ⓘ</span></th>
           <th style="min-width:70px;">Ticker<span class="col-tip" data-tip="Fonte: Manual&#10;Código de negociação na B3">ⓘ</span></th>
           <th style="min-width:85px;">Segmento<span class="col-tip" data-tip="Fonte: Manual&#10;Setor de atuação da empresa">ⓘ</span></th>
-          <th style="min-width:80px;" onclick="sortFund(3)">Preço<span class="sort-arrow"></span><span class="col-tip" data-tip="Fonte: brapi.dev / base B3/CVM&#10;Cotação atual de mercado">ⓘ</span></th>
+          <th style="min-width:80px;" onclick="sortFund(3)">Preço<span class="sort-arrow"></span><span class="col-tip" data-tip="Fonte: Yahoo Finance&#10;Cotação atual de mercado">ⓘ</span></th>
           <th style="min-width:90px;" class="sep" onclick="sortFund(4)">Receita Líq.<span class="sort-arrow"></span><span class="col-tip" data-tip="Fonte: B3/CVM&#10;Receita líquida dos últimos 12 meses (LTM)">ⓘ</span></th>
           <th style="min-width:90px;" onclick="sortFund(5)">Custos<span class="sort-arrow"></span><span class="col-tip" data-tip="Fonte: B3/CVM&#10;Custos e despesas operacionais (CPV + SG&A)">ⓘ</span></th>
           <th style="min-width:90px;" onclick="sortFund(6)">Lucro Bruto<span class="sort-arrow"></span><span class="col-tip" data-tip="Fonte: B3/CVM&#10;Receita Líquida − Custo dos Produtos Vendidos">ⓘ</span></th>
@@ -1434,7 +1434,7 @@ tbody tr:nth-child(n){animation-delay:calc(var(--i,0)*0.02s);}
       <tbody id="fundBody"></tbody>
     </table>
   </div>
-  <p class="fund-note">* Fundamentos via <b>base B3/CVM</b>, coletados em 31/08/2026 · <b>2021–2025 = exercício fechado; 2026 = LTM (últimos 12 meses até 30/06/2026, 2T26)</b> · Cotação ao vivo via brapi.dev · <b>Campos vazios ("—") foram auditados um a um</b>: o indicador não existe na DRE do setor — bancos não têm EBITDA/EBIT/dívida; seguradoras e resseguradora não têm receita líquida nem margens (a própria fonte devolve nulo). Essas empresas têm outras linhas relevantes (equivalência patrimonial, receita financeira, EBT) que esta tabela ainda não tem coluna para mostrar · ROXO34 é BDR de empresa estrangeira e fica fora da base da base · Abra o histórico de cada empresa (▶) para ver a nota de fonte e as ressalvas do ticker · Não constitui recomendação de investimento</p>
+  <p class="fund-note">* Fundamentos via <b>base B3/CVM</b>, coletados em 31/08/2026 · <b>2021–2025 = exercício fechado; 2026 = LTM (últimos 12 meses até 30/06/2026, 2T26)</b> · Cotação ao vivo via Yahoo Finance · <b>Campos vazios ("—") foram auditados um a um</b>: o indicador não existe na DRE do setor — bancos não têm EBITDA/EBIT/dívida; seguradoras e resseguradora não têm receita líquida nem margens (a própria fonte devolve nulo). Essas empresas têm outras linhas relevantes (equivalência patrimonial, receita financeira, EBT) que esta tabela ainda não tem coluna para mostrar · ROXO34 é BDR de empresa estrangeira e fica fora da base da base · Abra o histórico de cada empresa (▶) para ver a nota de fonte e as ressalvas do ticker · Não constitui recomendação de investimento</p>
 
   <div class="rp-section" style="margin-top:2rem;border-top:2px solid #4f46e5;padding-top:1.25rem;">
     <div class="rp-section-title">🏦 Indicadores setoriais — bancos e seguradoras</div>
@@ -9485,155 +9485,97 @@ async function fetchCotacao(ticker){
 // abaixo, quando o brapi.dev falha num ticker específico -- testado ao vivo em 20/09/2026:
 // os proxies gratuitos (corsproxy.io, codetabs, allorigins) não respondem nesse ambiente,
 // então isso serve de reforço best-effort, nunca de fonte principal).
-async function fetchCotacaoYahooComVar(ticker){
-  const yUrl=`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=5d`;
-  const proxies=[
-    u=>`https://corsproxy.io/?${encodeURIComponent(u)}`,
-    u=>`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
-    u=>`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
+// Yahoo Finance DIRETO do navegador (fonte única de cotação desde 03/12/2026 — o brapi.dev
+// deixou de ser dependência). Tenta primeiro query1/query2 sem proxy; se o navegador bloquear
+// por CORS (ou a rede recusar), cai nos proxies públicos. Lembra qual caminho funcionou:
+// _yhDireto = true (direto ok) / false (direto falhou 2x seguidas → vai direto pros proxies).
+// Variação do dia = preço atual − ÚLTIMO FECHAMENTO ANTES do pregão atual (lido da série
+// diária por data em America/Sao_Paulo) — NÃO usa meta.chartPreviousClose, que com range=5d
+// é o fechamento de 5 dias atrás.
+let _yhDireto = null, _yhDiretoFalhas = 0;
+function _yhDia(tsSeg) { return new Date(tsSeg * 1000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }); }
+function _yhParse(json) {
+  const r = json?.chart?.result?.[0], m = r?.meta;
+  const preco = m?.regularMarketPrice;
+  if (!(preco > 0)) throw new Error('sem-preco');
+  let prev = null;
+  const ts = r?.timestamp || [], cl = r?.indicators?.quote?.[0]?.close || [];
+  if (m?.regularMarketTime && ts.length === cl.length) {
+    const hoje = _yhDia(m.regularMarketTime);
+    for (let i = ts.length - 1; i >= 0; i--) {
+      if (typeof cl[i] === 'number' && cl[i] > 0 && _yhDia(ts[i]) < hoje) { prev = cl[i]; break; }
+    }
+  }
+  if (!(prev > 0)) prev = m?.previousClose > 0 ? m.previousClose : null;
+  let varDia = null, varDiaRS = null;
+  if (prev) { varDiaRS = preco - prev; varDia = (varDiaRS / prev) * 100; }
+  return { preco, varDia, varDiaRS };
+}
+async function _yhGet(url, ehAllOrigins, ms) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(ms) });
+  if (!res.ok) throw new Error('http-' + res.status);
+  const raw = await res.text();
+  return _yhParse(ehAllOrigins ? JSON.parse(JSON.parse(raw).contents) : JSON.parse(raw));
+}
+async function fetchCotacaoYahooComVar(ticker, ms) {
+  ms = ms || 6000;
+  const path = `/v8/finance/chart/${encodeURIComponent(ticker)}?interval=1d&range=5d`;
+  const diretas = [`https://query1.finance.yahoo.com${path}`, `https://query2.finance.yahoo.com${path}`];
+  if (_yhDireto !== false) {
+    try {
+      const r = await Promise.any(diretas.map(u => _yhGet(u, false, ms)));
+      _yhDireto = true; _yhDiretoFalhas = 0;
+      return r;
+    } catch {
+      if (_yhDireto !== true && ++_yhDiretoFalhas >= 2) _yhDireto = false;
+    }
+  }
+  const proxies = [
+    u => [`https://corsproxy.io/?${encodeURIComponent(u)}`, false],
+    u => [`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`, false],
+    u => [`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`, true],
   ];
-  const tentativas=proxies.map(async(proxyFn,i)=>{
-    const isAO=i===2;
-    const res=await fetch(proxyFn(yUrl),{signal:AbortSignal.timeout(5000)});
-    if(!res.ok)throw new Error('http-'+res.status);
-    const raw=await res.text();
-    const json=isAO?JSON.parse(JSON.parse(raw).contents):JSON.parse(raw);
-    const m=json?.chart?.result?.[0]?.meta;
-    const preco=m?.regularMarketPrice;
-    const fechAnterior=m?.chartPreviousClose||m?.previousClose;
-    if(!(preco>0))throw new Error('sem-preco');
-    let varDia=null,varDiaRS=null;
-    if(fechAnterior&&fechAnterior>0){
-      varDiaRS=preco-fechAnterior;
-      varDia=(varDiaRS/fechAnterior)*100;
-    }
-    return {preco,varDia,varDiaRS};
-  });
-  try{
-    return await Promise.any(tentativas);
-  }catch{
-    return null;
-  }
+  try {
+    return await Promise.any(proxies.map(pf => { const [u, ao] = pf(diretas[0]); return _yhGet(u, ao, ms); }));
+  } catch { return null; }
 }
 
-// brapi.dev como fonte PRINCIPAL, SEQUENCIAL (não Promise.all) -- testado ao vivo em
-// 20/09/2026: disparando vários fetch ao brapi.dev em paralelo, uma parte das respostas volta
-// SEM o header CORS (o navegador bloqueia, vira "falha de rede" sem motivo aparente); rodando
-// 1 de cada vez com ~350ms de intervalo, 8/8 tickers passaram de primeira. Vale o custo de
-// alguns segundos a mais -- é a diferença entre "sempre funciona" e "às vezes trava".
-// Yahoo entra só pra quem o brapi não resolveu. Nome mantido p/ compatibilidade com
-// atualizarCotacoes.
+// Fonte de cotação: Yahoo Finance direto (ver fetchCotacaoYahooComVar). Sem brapi.dev.
+// fetchCotacoesBatch devolve {ticker: preco} (usada pelo Radar); nome mantido por compatibilidade.
 async function fetchCotacoesBatch(tickers){
-  const map={};
-  const unicos=[...new Set(tickers)];
-  for(const t of unicos){
-    const clean=t.replace('.SA','');
-    let ok=false;
-    try{
-      const res=await fetch(`https://brapi.dev/api/quote/${clean}?token=${BRAPI_TOKEN}`,{signal:AbortSignal.timeout(10000)});
-      if(res.ok){
-        const json=await res.json();
-        const r=json?.results?.[0];
-        if(r&&r.regularMarketPrice>0){map[t]=r.regularMarketPrice;ok=true;}
-      }
-    }catch{}
-    if(!ok){
-      const y=await fetchCotacaoYahooComVar(t);
-      if(y&&y.preco>0)map[t]=y.preco;
-    }
-    await new Promise(r=>setTimeout(r,350));
-  }
-  return map;
+  const { map } = await fetchCotacoesBatchComVar(tickers);
+  const out = {};
+  Object.keys(map).forEach(t => { out[t] = map[t].preco; });
+  return out;
 }
 
-// Mesma chamada do brapi.dev acima, mas também guarda a variação do dia (regularMarketChangePercent
-// já vem pronta da API — preço de agora vs. fechamento de ontem — não precisa armazenar nada
-// à parte). Usado só pelas carteiras da Flavia/Luiz, que têm coluna própria de Var. Dia.
-// Devolve {map, falhas}: falhas[ticker] = motivo (status HTTP, 'timeout', 'rede' ou 'sem-preco'),
-// pra dar pra distinguir "limite de requisições do plano free" (status 429) de outro problema —
-// antes um ticker que falhasse virava só "Erro" sem pista nenhuma do porquê.
-//
-// Manda no máximo CW_FETCH_CONCORRENCIA requisições por vez (não Promise.all direto em tudo):
-// disparar as ~17 de uma vez só é o que mais estourava o limite por segundo do plano free do
-// brapi.dev, mesmo com o retry — o retry sozinho não adiantava porque a rajada inicial já
-// derrubava várias ao mesmo tempo. Em rajadas menores, espaçadas, cada uma tem folga pra
-// passar (ou pro retry dela resolver) antes da próxima rajada começar.
-// Testado ao vivo em 20/09/2026: até 3 requisições simultâneas ao brapi.dev já fazem parte
-// das respostas voltarem sem o header CORS (bloqueadas pelo navegador). Só com concorrência 1
-// (uma de cada vez) o teste passou 8/8. Mais lento (~3-4s a mais pra 8 tickers), mas garante
-// que não fica preso sem trazer nada.
-const CW_FETCH_CONCORRENCIA = 1;
-const CW_FETCH_INTERVALO_RAJADA_MS = 350;
+// Devolve {map, falhas}: map[ticker] = {preco, varDia, varDiaRS}; falhas[ticker] = motivo
+// ('timeout' | 'indisponivel'). Concorrência CW_FETCH_CONCORRENCIA (Yahoo aguenta rajadas
+// pequenas), orçamento total de 30s e disjuntor: 4 falhas seguidas → desiste do resto e
+// marca 'indisponivel' (o painel mantém o último preço). onProgress(feitos, total) opcional.
+const CW_FETCH_CONCORRENCIA = 3;
+const CW_FETCH_ORCAMENTO_MS = 30000;
 async function fetchCotacoesBatchComVar(tickers, onProgress){
   const map={}, falhas={};
   const unicos=[...new Set(tickers)]; // Flavia+Luiz repetem ticker (ex. BBSE3) — não busca 2x
-  // Orçamento total de tempo + disjuntores (fix 03/12/2026: "Atualizar Cotação" ficava preso
-  // em 'Buscando cotações...'). Antes cada ticker podia gastar até ~17s (brapi 12s + proxies
-  // do Yahoo 5s) e a fila era sequencial: com a fonte fora do ar, 17 tickers = vários minutos.
-  // Agora: a busca inteira para em ORCAMENTO_MS; depois de 3 falhas seguidas do brapi (que não
-  // sejam 429) ele é pulado; depois de 2 falhas seguidas do Yahoo ele também. O que não
-  // chegou mantém o preço anterior e aparece como falha no status.
-  const INICIO=Date.now(), ORCAMENTO_MS=30000;
-  const restante=()=>ORCAMENTO_MS-(Date.now()-INICIO);
-  let brapiSeguidas=0, yahooSeguidas=0;
-  async function tentarBrapi(t, tentativa){
-    const clean=t.replace('.SA','');
-    try{
-      const res=await fetch(`https://brapi.dev/api/quote/${clean}?token=${BRAPI_TOKEN}`,{signal:AbortSignal.timeout(Math.max(1500,Math.min(8000,restante())))});
-      if(!res.ok){
-        // 429 = estourou o limite de requisições do plano free — espera (crescente) e tenta
-        // de novo, até 2 vezes, antes de desistir desse ticker.
-        if(res.status===429&&tentativa<2&&restante()>6000){
-          await new Promise(r=>setTimeout(r,1500*(tentativa+1)));
-          return tentarBrapi(t,tentativa+1);
-        }
-        falhas[t]=res.status;
-        return;
-      }
-      const json=await res.json();
-      const r=json?.results?.[0];
-      if(r&&r.regularMarketPrice>0){
-        const varDia=typeof r.regularMarketChangePercent==='number'?r.regularMarketChangePercent:null;
-        // regularMarketChange é a variação em R$ por ação (preço de agora − fechamento de ontem)
-        // — quando a API não manda pronto, dá pra tirar do próprio % e do preço atual.
-        let varDiaRS=typeof r.regularMarketChange==='number'?r.regularMarketChange:null;
-        if(varDiaRS===null&&varDia!==null){
-          const precoAnterior=r.regularMarketPrice/(1+varDia/100);
-          varDiaRS=r.regularMarketPrice-precoAnterior;
-        }
-        map[t]={preco:r.regularMarketPrice,varDia,varDiaRS};
-      } else {
-        falhas[t]='sem-preco';
-      }
-    }catch(e){
-      falhas[t]=(e&&e.name==='TimeoutError')?'timeout':'rede';
+  const INICIO=Date.now();
+  const restante=()=>CW_FETCH_ORCAMENTO_MS-(Date.now()-INICIO);
+  let seguidas=0, feitos=0, i=0;
+  async function worker(){
+    while(true){
+      const idx=i++;
+      if(idx>=unicos.length)return;
+      const t=unicos[idx];
+      if(restante()<=0){falhas[t]='timeout';feitos++;continue;}
+      if(seguidas>=4){falhas[t]='indisponivel';feitos++;continue;}
+      const y=await fetchCotacaoYahooComVar(t,Math.max(2000,Math.min(6000,restante())));
+      if(y&&y.preco>0){map[t]=y;seguidas=0;}
+      else{falhas[t]=restante()<=0?'timeout':'indisponivel';seguidas++;}
+      feitos++;
+      try{ if(onProgress)onProgress(feitos,unicos.length); }catch{}
     }
   }
-  // brapi.dev primeiro (com o retry/429 acima) -- testado ao vivo, responde rápido e certo.
-  // Só recorre ao Yahoo (via proxy) se o brapi não resolveu esse ticker.
-  async function tentar(t){
-    if(brapiSeguidas<3){
-      await tentarBrapi(t,0);
-      if(map[t]){brapiSeguidas=0;return;}
-      if(falhas[t]!==429)brapiSeguidas++; // 429 = limite do plano, não "fora do ar"
-    }
-    if(yahooSeguidas<2&&restante()>1500){
-      const y=await fetchCotacaoYahooComVar(t);
-      if(y&&y.preco>0){map[t]=y;delete falhas[t];yahooSeguidas=0;return;}
-      yahooSeguidas++;
-    }
-    if(!(t in falhas))falhas[t]='indisponivel';
-  }
-  for(let i=0;i<unicos.length;i+=CW_FETCH_CONCORRENCIA){
-    if(restante()<=0){ // estourou o orçamento: o resto fica como timeout e mantém o preço anterior
-      unicos.slice(i).forEach(t=>{if(!map[t]&&!(t in falhas))falhas[t]='timeout';});
-      break;
-    }
-    const rajada=unicos.slice(i,i+CW_FETCH_CONCORRENCIA);
-    await Promise.all(rajada.map(t=>tentar(t)));
-    try{ if(onProgress)onProgress(Math.min(i+rajada.length,unicos.length),unicos.length); }catch{}
-    if(i+CW_FETCH_CONCORRENCIA<unicos.length) await new Promise(r=>setTimeout(r,CW_FETCH_INTERVALO_RAJADA_MS));
-  }
+  await Promise.all(Array.from({length:Math.min(CW_FETCH_CONCORRENCIA,unicos.length)},worker));
   return {map, falhas};
 }
 function margemTag(pct){
