@@ -9454,7 +9454,43 @@ function applyFilters(){const s=document.getElementById('searchInput').value.toL
 // Fetch individual rápido — só corsproxy.io + Yahoo v8/chart (sem allorigins que trava 10s)
 </script>
 <script>
+// ── cotacoes.json (fonte principal desde 03/12/2026) ───────────────────────────────
+// O Yahoo bloqueia chamadas do navegador (CORS) e os proxies públicos morreram (corsproxy.io
+// passou a exigir chave; codetabs/allorigins não respondem). Por isso a busca roda no GitHub
+// Actions (.github/workflows/cotacoes.yml, a cada 15 min no pregão) e grava cotacoes.json no
+// repositório. A página lê esse arquivo: raw.githubusercontent primeiro (atualiza logo após o
+// commit), depois o próprio GitHub Pages. Yahoo ao vivo fica só como reserva.
+let _cotJsonCache = null, _cotJsonTs = 0;
+async function _cwCotJson(forcar) {
+  if (!forcar && _cotJsonCache && Date.now() - _cotJsonTs < 60000) return _cotJsonCache;
+  const urls = [
+    `https://raw.githubusercontent.com/luizhgobato/carteiras/main/cotacoes.json?t=${Date.now()}`,
+    `cotacoes.json?t=${Date.now()}`,
+  ];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j && j.cotacoes) {
+        if (!_cotJsonCache || (j.atualizado || 0) >= (_cotJsonCache.atualizado || 0)) _cotJsonCache = j;
+        _cotJsonTs = Date.now();
+        return _cotJsonCache;
+      }
+    } catch {}
+  }
+  return _cotJsonCache;
+}
+function _cwCotJsonHora() {
+  const ts = _cotJsonCache?.atualizado;
+  if (!ts) return null;
+  const d = new Date(ts * 1000), hoje = new Date();
+  const hh = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+  return d.toDateString() === hoje.toDateString() ? hh : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) + ' ' + hh;
+}
+
 async function fetchCotacao(ticker){
+  try { const j = await _cwCotJson(); const c = j?.cotacoes?.[ticker]; if (c && c.preco > 0) return c.preco; } catch {}
   const chartUrls=[
     `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=1d`,
     `https://query2.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=1d`,
@@ -9519,6 +9555,11 @@ async function _yhGet(url, ehAllOrigins, ms) {
 }
 async function fetchCotacaoYahooComVar(ticker, ms) {
   ms = ms || 6000;
+  try {
+    const j = await _cwCotJson();
+    const c = j?.cotacoes?.[ticker];
+    if (c && c.preco > 0) return { preco: c.preco, varDia: c.varDia ?? null, varDiaRS: c.varDiaRS ?? null };
+  } catch {}
   const path = `/v8/finance/chart/${encodeURIComponent(ticker)}?interval=1d&range=5d`;
   const diretas = [`https://query1.finance.yahoo.com${path}`, `https://query2.finance.yahoo.com${path}`];
   if (_yhDireto !== false) {
@@ -9557,6 +9598,7 @@ const CW_FETCH_CONCORRENCIA = 3;
 const CW_FETCH_ORCAMENTO_MS = 30000;
 async function fetchCotacoesBatchComVar(tickers, onProgress){
   const map={}, falhas={};
+  try { await _cwCotJson(true); } catch {}
   const unicos=[...new Set(tickers)]; // Flavia+Luiz repetem ticker (ex. BBSE3) — não busca 2x
   const INICIO=Date.now();
   const restante=()=>CW_FETCH_ORCAMENTO_MS-(Date.now()-INICIO);
@@ -13372,7 +13414,10 @@ async function atualizarCotacaoFamilia() {
   renderConsolidado();
   const nOk = prefetched ? Object.keys(prefetched.map).length : 0;
   const nFalha = prefetched ? Object.keys(prefetched.falhas).length : 0;
-  if (st) st.textContent = nFalha
+  const hCot = (typeof _cwCotJsonHora === 'function') ? _cwCotJsonHora() : null;
+  if (st) st.textContent = hCot && !nFalha
+    ? `Cotações de ${hCot} (Yahoo Finance, atualiza a cada 15 min no pregão)`
+    : nFalha
     ? `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} — ${nOk} cotações novas, ${nFalha} sem resposta (mantive o último preço)`
     : `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
   } catch (e) {
