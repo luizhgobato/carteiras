@@ -1,9 +1,16 @@
 name: Cotações (Yahoo)
 
+# O agendamento do GitHub é "melhor esforço": em 03/12 um cron a cada 15 min disparou só
+# 1 vez em 29 h. Por isso cada execução agora fica viva durante o pregão e atualiza sozinha
+# a cada ~15 min (laço abaixo). Os vários horários de início são só redundância: se um
+# disparo atrasar ou sumir, o próximo assume. Repositório público = minutos de Actions grátis.
 on:
   schedule:
-    # A cada 15 min, seg–sex, 09:45–18:45 de Brasília (12:45–21:45 UTC)
-    - cron: "*/15 12-21 * * 1-5"
+    - cron: "7 12 * * 1-5"    # 09:07 Brasília
+    - cron: "37 13 * * 1-5"   # 10:37
+    - cron: "7 15 * * 1-5"    # 12:07
+    - cron: "7 17 * * 1-5"    # 14:07
+    - cron: "7 19 * * 1-5"    # 16:07
   workflow_dispatch:
   push:
     branches: [main]
@@ -21,23 +28,34 @@ concurrency:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Buscar cotações
-        run: python scripts/atualizar_cotacoes.py
-      - name: Commit
+      - name: Atualizar em laço até o fim do pregão
         run: |
           git config user.name "cotacoes-bot"
           git config user.email "cotacoes-bot@users.noreply.github.com"
-          git add cotacoes.json
-          if git diff --cached --quiet; then echo "sem mudança"; exit 0; fi
-          git commit -m "Cotações $(TZ=America/Sao_Paulo date '+%d/%m %H:%M')"
-          for i in 1 2 3; do
-            git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0
-            sleep 5
+          inicio=$(date +%s)
+          fim=$(date -u -d "today 21:20" +%s)            # 18:20 Brasília
+          limite=$(( inicio + 5*3600 + 40*60 ))           # sai antes do teto de 6 h do job
+          [ "$limite" -lt "$fim" ] && fim=$limite
+          rodada=0
+          while :; do
+            rodada=$((rodada+1))
+            git pull -q --rebase origin main || true
+            python scripts/atualizar_cotacoes.py || echo "falha nesta rodada"
+            git add cotacoes.json
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Cotações $(TZ=America/Sao_Paulo date '+%d/%m %H:%M')"
+              for i in 1 2 3; do
+                git pull -q --rebase origin main && git push -q origin HEAD:main && break
+                sleep 5
+              done
+            fi
+            agora=$(date +%s)
+            [ $(( agora + 900 )) -ge "$fim" ] && { echo "fim da janela após $rodada rodadas"; break; }
+            sleep 870
           done
-          exit 1

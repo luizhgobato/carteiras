@@ -9482,7 +9482,10 @@ async function _cwCotJson(forcar) {
   return _cotJsonCache;
 }
 function _cwCotJsonHora() {
-  const ts = _cotJsonCache?.atualizado;
+  // hora do último negócio (regularMarketTime) mais recente entre os ativos — mostra "03/12 18:05"
+  // quando o pregão de hoje ainda não começou, em vez de fingir que é cotação de hoje.
+  const horas = Object.entries(_cotJsonCache?.cotacoes || {}).filter(([t]) => t.endsWith('.SA')).map(([, c]) => c.hora || 0); // só B3 (câmbio negocia 24 h)
+  const ts = horas.length ? Math.max(...horas) : _cotJsonCache?.atualizado;
   if (!ts) return null;
   const d = new Date(ts * 1000), hoje = new Date();
   const hh = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
