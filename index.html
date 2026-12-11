@@ -9474,23 +9474,26 @@ function applyFilters(){const s=document.getElementById('searchInput').value.toL
 // commit), depois o próprio GitHub Pages. Yahoo ao vivo fica só como reserva.
 let _cotJsonCache = null, _cotJsonTs = 0;
 async function _cwCotJson(forcar) {
+  // Busca as DUAS cópias em paralelo e fica com a mais nova (campo "atualizado"). Antes lia só a
+  // primeira que respondesse (raw.githubusercontent), e o CDN dela entrega o arquivo com uma rodada
+  // de atraso (fix 11/12/2026: painel mostrava 10:17 com o arquivo de 10:32 já publicado no Pages).
   if (!forcar && _cotJsonCache && Date.now() - _cotJsonTs < 60000) return _cotJsonCache;
   const urls = [
-    `https://raw.githubusercontent.com/luizhgobato/carteiras/main/cotacoes.json?t=${Date.now()}`,
     `cotacoes.json?t=${Date.now()}`,
+    `https://raw.githubusercontent.com/luizhgobato/carteiras/main/cotacoes.json?t=${Date.now()}`,
   ];
-  for (const u of urls) {
+  const resp = await Promise.all(urls.map(async u => {
     try {
       const r = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-      if (!r.ok) continue;
+      if (!r.ok) return null;
       const j = await r.json();
-      if (j && j.cotacoes) {
-        if (!_cotJsonCache || (j.atualizado || 0) >= (_cotJsonCache.atualizado || 0)) _cotJsonCache = j;
-        _cotJsonTs = Date.now();
-        return _cotJsonCache;
-      }
-    } catch {}
+      return j && j.cotacoes ? j : null;
+    } catch { return null; }
+  }));
+  for (const j of resp) {
+    if (j && (!_cotJsonCache || (j.atualizado || 0) >= (_cotJsonCache.atualizado || 0))) _cotJsonCache = j;
   }
+  if (resp.some(Boolean)) _cotJsonTs = Date.now();
   return _cotJsonCache;
 }
 function _cwCotJsonHora() {
@@ -13431,7 +13434,7 @@ async function atualizarCotacaoFamilia() {
   const nFalha = prefetched ? Object.keys(prefetched.falhas).length : 0;
   const hCot = (typeof _cwCotJsonHora === 'function') ? _cwCotJsonHora() : null;
   if (st) st.textContent = hCot && !nFalha
-    ? `Cotações de ${hCot} (Yahoo Finance, atualiza a cada 15 min no pregão)`
+    ? `Último negócio ${hCot} · Yahoo Finance (atraso de ~15 min da B3; o robô busca a cada 15 min)`
     : nFalha
     ? `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} — ${nOk} cotações novas, ${nFalha} sem resposta (mantive o último preço)`
     : `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
