@@ -1,240 +1,240 @@
 {
- "atualizado": 1797448164,
+ "atualizado": 1797449052,
  "fonte": "Yahoo Finance (GitHub Actions)",
  "cotacoes": {
   "ALOS3.SA": {
-   "preco": 27.17,
-   "hora": 1797447243,
-   "varDiaRS": 0.37,
-   "varDia": 1.3806
+   "preco": 27.2,
+   "hora": 1797448135,
+   "varDiaRS": 0.4,
+   "varDia": 1.4925
   },
   "ASAI3.SA": {
-   "preco": 10.65,
-   "hora": 1797447248,
-   "varDiaRS": 0.37,
-   "varDia": 3.5992
+   "preco": 10.7,
+   "hora": 1797448133,
+   "varDiaRS": 0.42,
+   "varDia": 4.0856
   },
   "AURE3.SA": {
-   "preco": 11.79,
-   "hora": 1797447240,
-   "varDiaRS": 0.06,
-   "varDia": 0.5115
+   "preco": 11.82,
+   "hora": 1797448126,
+   "varDiaRS": 0.09,
+   "varDia": 0.7673
   },
   "AXIA3.SA": {
-   "preco": 48.42,
-   "hora": 1797447250,
-   "varDiaRS": 0.27,
-   "varDia": 0.5607
+   "preco": 48.4,
+   "hora": 1797448136,
+   "varDiaRS": 0.25,
+   "varDia": 0.5192
   },
   "BBAS3.SA": {
-   "preco": 15.25,
-   "hora": 1797447251,
-   "varDiaRS": 0.32,
-   "varDia": 2.1433
+   "preco": 15.24,
+   "hora": 1797448136,
+   "varDiaRS": 0.31,
+   "varDia": 2.0764
   },
   "BBDC3.SA": {
-   "preco": 12.57,
-   "hora": 1797447243,
-   "varDiaRS": 0.24,
-   "varDia": 1.9465
+   "preco": 12.55,
+   "hora": 1797448138,
+   "varDiaRS": 0.22,
+   "varDia": 1.7843
   },
   "BBSE3.SA": {
    "preco": 35.01,
-   "hora": 1797447250,
+   "hora": 1797448138,
    "varDiaRS": 0.45,
    "varDia": 1.3021
   },
   "BMEB4.SA": {
-   "preco": 50.88,
-   "hora": 1797445407,
-   "varDiaRS": -0.97,
-   "varDia": -1.8708
+   "preco": 51.4,
+   "hora": 1797447590,
+   "varDiaRS": -0.45,
+   "varDia": -0.8679
   },
   "BPAC11.SA": {
-   "preco": 54.46,
-   "hora": 1797447251,
-   "varDiaRS": 1.29,
-   "varDia": 2.4262
+   "preco": 54.45,
+   "hora": 1797448140,
+   "varDiaRS": 1.28,
+   "varDia": 2.4074
   },
   "BRAP4.SA": {
-   "preco": 14.81,
-   "hora": 1797447246,
-   "varDiaRS": -0.23,
-   "varDia": -1.5293
+   "preco": 14.78,
+   "hora": 1797448140,
+   "varDiaRS": -0.26,
+   "varDia": -1.7287
   },
   "BRL=X": {
-   "preco": 5.7683,
-   "hora": 1797448149,
-   "varDiaRS": -0.0,
-   "varDia": -0.0
+   "preco": 5.7752,
+   "hora": 1797449041,
+   "varDiaRS": 0.0,
+   "varDia": 0.0
   },
   "BRSR6.SA": {
-   "preco": 11.51,
-   "hora": 1797447249,
-   "varDiaRS": 0.46,
-   "varDia": 4.1629
+   "preco": 11.49,
+   "hora": 1797448141,
+   "varDiaRS": 0.44,
+   "varDia": 3.9819
   },
   "CLSC4.SA": {
    "preco": 165.7,
-   "hora": 1797444890,
+   "hora": 1797447580,
    "varDiaRS": -0.35,
    "varDia": -0.2108
   },
   "CPFE3.SA": {
-   "preco": 42.08,
-   "hora": 1797447244,
-   "varDiaRS": 0.09,
-   "varDia": 0.2143
+   "preco": 42.14,
+   "hora": 1797448142,
+   "varDiaRS": 0.15,
+   "varDia": 0.3572
   },
   "CXSE3.SA": {
-   "preco": 18.58,
-   "hora": 1797447253,
-   "varDiaRS": 0.44,
-   "varDia": 2.4256
+   "preco": 18.59,
+   "hora": 1797448140,
+   "varDiaRS": 0.45,
+   "varDia": 2.4807
   },
   "FIQE3.SA": {
-   "preco": 7.01,
-   "hora": 1797447216,
-   "varDiaRS": -0.01,
-   "varDia": -0.1424
+   "preco": 7.0,
+   "hora": 1797448099,
+   "varDiaRS": -0.02,
+   "varDia": -0.2849
   },
   "FLRY3.SA": {
-   "preco": 21.46,
-   "hora": 1797447255,
-   "varDiaRS": 0.43,
-   "varDia": 2.0447
+   "preco": 21.57,
+   "hora": 1797448140,
+   "varDiaRS": 0.54,
+   "varDia": 2.5678
   },
   "GMAT3.SA": {
    "preco": 4.1,
-   "hora": 1797447224,
+   "hora": 1797448100,
    "varDiaRS": 0.04,
    "varDia": 0.9852
   },
   "IRBR3.SA": {
-   "preco": 63.79,
-   "hora": 1797447247,
-   "varDiaRS": 1.96,
-   "varDia": 3.17
+   "preco": 63.73,
+   "hora": 1797448143,
+   "varDiaRS": 1.9,
+   "varDia": 3.0729
   },
   "ITSA4.SA": {
-   "preco": 12.56,
-   "hora": 1797447255,
-   "varDiaRS": 0.13,
-   "varDia": 1.0459
+   "preco": 12.58,
+   "hora": 1797448143,
+   "varDiaRS": 0.15,
+   "varDia": 1.2068
   },
   "ITUB3.SA": {
-   "preco": 41.82,
-   "hora": 1797447250,
-   "varDiaRS": 0.31,
-   "varDia": 0.7468
+   "preco": 41.87,
+   "hora": 1797448142,
+   "varDiaRS": 0.36,
+   "varDia": 0.8673
   },
   "KLBN11.SA": {
-   "preco": 13.8,
-   "hora": 1797447252,
-   "varDiaRS": 0.2,
-   "varDia": 1.4706
+   "preco": 13.79,
+   "hora": 1797448140,
+   "varDiaRS": 0.19,
+   "varDia": 1.3971
   },
   "LEVE3.SA": {
-   "preco": 31.12,
-   "hora": 1797447232,
-   "varDiaRS": -0.14,
-   "varDia": -0.4479
+   "preco": 31.18,
+   "hora": 1797448079,
+   "varDiaRS": -0.08,
+   "varDia": -0.2559
   },
   "LFTB11.SA": {
-   "preco": 130.58,
-   "hora": 1797447245,
-   "varDiaRS": 0.01,
-   "varDia": 0.0077
+   "preco": 130.6,
+   "hora": 1797448143,
+   "varDiaRS": 0.03,
+   "varDia": 0.023
   },
   "MULT3.SA": {
-   "preco": 27.97,
-   "hora": 1797447247,
-   "varDiaRS": 0.46,
-   "varDia": 1.6721
+   "preco": 28.0,
+   "hora": 1797448140,
+   "varDiaRS": 0.49,
+   "varDia": 1.7812
   },
   "PASS3.SA": {
-   "preco": 22.01,
-   "hora": 1797447245,
-   "varDiaRS": -0.49,
-   "varDia": -2.1778
+   "preco": 21.93,
+   "hora": 1797448139,
+   "varDiaRS": -0.57,
+   "varDia": -2.5333
   },
   "PETR4.SA": {
-   "preco": 39.11,
-   "hora": 1797447257,
-   "varDiaRS": 0.07,
-   "varDia": 0.1793
+   "preco": 39.16,
+   "hora": 1797448145,
+   "varDiaRS": 0.12,
+   "varDia": 0.3074
   },
   "PSSA3.SA": {
-   "preco": 40.42,
-   "hora": 1797447252,
-   "varDiaRS": 0.17,
-   "varDia": 0.4224
+   "preco": 40.57,
+   "hora": 1797448145,
+   "varDiaRS": 0.32,
+   "varDia": 0.795
   },
   "RANI3.SA": {
    "preco": 7.18,
-   "hora": 1797447249,
+   "hora": 1797448137,
    "varDiaRS": -0.01,
    "varDia": -0.1391
   },
   "ROXO34.SA": {
-   "preco": 11.94,
-   "hora": 1797447253,
-   "varDiaRS": -0.26,
-   "varDia": -2.1311
+   "preco": 11.89,
+   "hora": 1797448138,
+   "varDiaRS": -0.31,
+   "varDia": -2.541
   },
   "SANB11.SA": {
-   "preco": 25.96,
-   "hora": 1797447240,
-   "varDiaRS": -0.24,
-   "varDia": -0.916
+   "preco": 25.91,
+   "hora": 1797448140,
+   "varDiaRS": -0.29,
+   "varDia": -1.1069
   },
   "SAUD3.SA": {
-   "preco": 15.55,
-   "hora": 1797447258,
-   "varDiaRS": 0.29,
-   "varDia": 1.9004
+   "preco": 15.38,
+   "hora": 1797448149,
+   "varDiaRS": 0.12,
+   "varDia": 0.7864
   },
   "SBSP3.SA": {
-   "preco": 27.65,
-   "hora": 1797447260,
-   "varDiaRS": 0.15,
-   "varDia": 0.5455
+   "preco": 27.68,
+   "hora": 1797448149,
+   "varDiaRS": 0.18,
+   "varDia": 0.6545
   },
   "SHUL4.SA": {
    "preco": 3.97,
-   "hora": 1797447205,
+   "hora": 1797448120,
    "varDiaRS": 0.02,
    "varDia": 0.5063
   },
   "SOLT": {
-   "preco": 14.14,
-   "hora": 1797448127,
-   "varDiaRS": -1.0,
-   "varDia": -6.605
+   "preco": 14.036,
+   "hora": 1797448991,
+   "varDiaRS": -1.104,
+   "varDia": -7.2919
   },
   "TIMS3.SA": {
-   "preco": 21.3,
-   "hora": 1797447260,
-   "varDiaRS": -0.07,
-   "varDia": -0.3276
+   "preco": 21.19,
+   "hora": 1797448140,
+   "varDiaRS": -0.18,
+   "varDia": -0.8423
   },
   "TXXS": {
-   "preco": 8.15,
-   "hora": 1797447606,
-   "varDiaRS": -0.427,
-   "varDia": -4.9784
+   "preco": 8.08,
+   "hora": 1797448922,
+   "varDiaRS": -0.497,
+   "varDia": -5.7946
   },
   "VALE3.SA": {
-   "preco": 54.39,
-   "hora": 1797447262,
-   "varDiaRS": -0.81,
-   "varDia": -1.4674
+   "preco": 54.3,
+   "hora": 1797448149,
+   "varDiaRS": -0.9,
+   "varDia": -1.6304
   },
   "VIVA3.SA": {
-   "preco": 14.88,
-   "hora": 1797447251,
-   "varDiaRS": 0.19,
-   "varDia": 1.2934
+   "preco": 14.86,
+   "hora": 1797448144,
+   "varDiaRS": 0.17,
+   "varDia": 1.1573
   }
  },
  "falhas": {}
