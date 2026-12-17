@@ -1,5 +1,5 @@
 {
- "atualizado": 1797512442,
+ "atualizado": 1797513334,
  "fonte": "Yahoo Finance (GitHub Actions)",
  "cotacoes": {
   "ALOS3.SA": {
@@ -63,8 +63,8 @@
    "varDia": -0.8644
   },
   "BRL=X": {
-   "preco": 5.7268,
-   "hora": 1797512427,
+   "preco": 5.7232,
+   "hora": 1797513318,
    "varDiaRS": 0.0,
    "varDia": 0.0
   },
@@ -202,7 +202,7 @@
   },
   "SHUL4.SA": {
    "preco": 3.95,
-   "hora": 1797454980,
+   "hora": 1797512400,
    "varDiaRS": -0.0,
    "varDia": -0.0
   },
