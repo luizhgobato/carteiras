@@ -1,5 +1,5 @@
 {
- "atualizado": 1797598593,
+ "atualizado": 1797599480,
  "fonte": "Yahoo Finance (GitHub Actions)",
  "cotacoes": {
   "ALOS3.SA": {
@@ -63,10 +63,10 @@
    "varDia": 0.3353
   },
   "BRL=X": {
-   "preco": 5.6799,
-   "hora": 1797598581,
-   "varDiaRS": -0.0,
-   "varDia": -0.0
+   "preco": 5.6723,
+   "hora": 1797599468,
+   "varDiaRS": 0.0,
+   "varDia": 0.0
   },
   "BRSR6.SA": {
    "preco": 11.49,
