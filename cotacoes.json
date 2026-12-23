@@ -1,5 +1,5 @@
 {
- "atualizado": 1798002280,
+ "atualizado": 1798022640,
  "fonte": "Yahoo Finance (GitHub Actions)",
  "cotacoes": {
   "ALOS3.SA": {
@@ -63,10 +63,10 @@
    "varDia": -1.7893
   },
   "BRL=X": {
-   "preco": 5.6594,
-   "hora": 1798000099,
-   "varDiaRS": 0.0,
-   "varDia": 0.0
+   "preco": 5.6578,
+   "hora": 1798021510,
+   "varDiaRS": -0.0,
+   "varDia": -0.0
   },
   "BRSR6.SA": {
    "preco": 11.43,
@@ -143,8 +143,8 @@
   "LFTB11.SA": {
    "preco": 130.95,
    "hora": 1797970620,
-   "varDiaRS": 0.32,
-   "varDia": 0.245
+   "varDiaRS": 0.3057,
+   "varDia": 0.234
   },
   "MULT3.SA": {
    "preco": 27.75,
