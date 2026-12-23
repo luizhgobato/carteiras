@@ -1,5 +1,5 @@
 {
- "atualizado": 1797981928,
+ "atualizado": 1798002280,
  "fonte": "Yahoo Finance (GitHub Actions)",
  "cotacoes": {
   "ALOS3.SA": {
@@ -46,7 +46,7 @@
   },
   "BMEB4.SA": {
    "preco": 51.05,
-   "hora": 1797973440,
+   "hora": 1797982520,
    "varDiaRS": -0.45,
    "varDia": -0.8738
   },
@@ -64,7 +64,7 @@
   },
   "BRL=X": {
    "preco": 5.6594,
-   "hora": 1797981253,
+   "hora": 1798000099,
    "varDiaRS": 0.0,
    "varDia": 0.0
   },
