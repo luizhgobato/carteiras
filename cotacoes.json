@@ -1,5 +1,5 @@
 {
- "atualizado": 1798734278,
+ "atualizado": 1798735165,
  "fonte": "Yahoo Finance (GitHub Actions)",
  "cotacoes": {
   "ALOS3.SA": {
@@ -207,10 +207,10 @@
    "varDia": -1.5584
   },
   "SOLT": {
-   "preco": 16.83,
-   "hora": 1798734152,
-   "varDiaRS": 0.32,
-   "varDia": 1.9382
+   "preco": 16.72,
+   "hora": 1798735115,
+   "varDiaRS": 0.21,
+   "varDia": 1.272
   },
   "TIMS3.SA": {
    "preco": 21.88,
@@ -219,10 +219,10 @@
    "varDia": -0.1825
   },
   "TXXS": {
-   "preco": 8.38,
-   "hora": 1798732754,
-   "varDiaRS": 0.015,
-   "varDia": 0.1793
+   "preco": 8.37,
+   "hora": 1798734550,
+   "varDiaRS": 0.005,
+   "varDia": 0.0598
   },
   "VALE3.SA": {
    "preco": 54.06,
